@@ -23,3 +23,14 @@ export const parseDigits = (text) => {
 
 /** Deux-points : espace insécable avant en français, aucune en anglais */
 export const colon = (lang) => (lang === "en" ? ": " : " : ");
+
+/** Saisie d'un taux : chiffres et une virgule (ou un point), deux décimales au plus. null si vide. */
+export const parseDecimal = (text) => {
+	const match = String(text).replace(/\s/g, "").replace(",", ".").match(/^\d{0,6}(\.\d{0,2})?/);
+	const cleaned = match ? match[0] : "";
+	if (cleaned === "" || cleaned === ".") return null;
+	return Number(cleaned);
+};
+
+/** Texte affiché dans un champ décimal : virgule en français */
+export const formatDecimalInput = (n, lang) => (n == null ? "" : lang === "en" ? String(n) : String(n).replace(".", ","));

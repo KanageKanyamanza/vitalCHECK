@@ -14,18 +14,8 @@ const serverConfig = require("../../../../server/config/f2-alerts.js");
 const fr = require("../../i18n/locales/fr.json");
 const en = require("../../i18n/locales/en.json");
 
-// Seuils figés pour les tests, indépendants des futures valeurs des consultants
-const config = {
-	...serverConfig,
-	rules: {
-		salesDecline: { severity: "moderate", dropVsAverage: 0.15 },
-		costsOutpaceSales: { severity: "moderate" },
-		overdueReceivables: { severity: "critical", maxShareOfLastSales: 0.3 },
-		lowCash: { severity: "critical", minMonthsOfFixedCosts: 1 },
-		clientDependency: { severity: "moderate", maxTopClientShare: 40 },
-		stockouts: { severity: "low", minStockoutsPerMonth: 3 },
-	},
-};
+// Seuils réels de la fiche F2 (C. Bonzi, 13/11/2026)
+const config = serverConfig;
 
 // Situation sans aucune alerte ; chaque test ne change que ce qu'il vérifie
 const healthy = () => ({
@@ -45,29 +35,33 @@ test("situation saine : aucune alerte, aucune règle non vérifiée", () => {
 	assert.equal(unverifiedRules(results).length, 0);
 });
 
-test("règle 1 : baisse continue sur 3 mois", () => {
-	assert.equal(statusOf({ ...healthy(), sales: [1_000_000, 990_000, 980_000] }, "salesDecline").status, "triggered");
-	// pas continue (M-2 = M-3) et seulement 2 % sous la moyenne
-	assert.equal(statusOf({ ...healthy(), sales: [1_000_000, 1_000_000, 980_000] }, "salesDecline").status, "clear");
+const sev = (figures, ruleId) => statusOf(figures, ruleId).severity;
+
+test("règle 1 : baisse continue sur 3 mois = critique", () => {
+	assert.equal(sev({ ...healthy(), sales: [1_000_000, 990_000, 980_000] }, "salesDecline"), "critical");
 });
 
-test("règle 1 : M-1 plus de 15 % sous la moyenne de M-3 et M-2 (juste au-dessus / juste en dessous)", () => {
+test("règle 1 : M-1 sous la moyenne de M-3 et M-2 : faible < 15 %, modérée > 15 %, critique > 25 %", () => {
 	// moyenne 1 000 000 ; M-3 < M-2 pour exclure la baisse continue
-	assert.equal(statusOf({ ...healthy(), sales: [900_000, 1_100_000, 849_000] }, "salesDecline").status, "triggered");
-	assert.equal(statusOf({ ...healthy(), sales: [900_000, 1_100_000, 850_000] }, "salesDecline").status, "clear");
+	assert.equal(sev({ ...healthy(), sales: [900_000, 1_100_000, 980_000] }, "salesDecline"), "low");
+	assert.equal(sev({ ...healthy(), sales: [900_000, 1_100_000, 850_000] }, "salesDecline"), "low");
+	assert.equal(sev({ ...healthy(), sales: [900_000, 1_100_000, 849_000] }, "salesDecline"), "moderate");
+	assert.equal(sev({ ...healthy(), sales: [900_000, 1_100_000, 750_000] }, "salesDecline"), "moderate");
+	assert.equal(sev({ ...healthy(), sales: [900_000, 1_100_000, 749_000] }, "salesDecline"), "critical");
+	assert.equal(statusOf({ ...healthy(), sales: [900_000, 1_100_000, 1_000_000] }, "salesDecline").status, "clear");
 });
 
-test("règle 2 : dépenses plus rapides que les ventes sur les deux passages", () => {
-	const r = statusOf({ ...healthy(), sales: [1_000_000, 1_000_000, 1_000_000], expenses: [800_000, 801_000, 802_000] }, "costsOutpaceSales");
-	assert.equal(r.status, "triggered");
-	// un seul passage plus rapide : pas d'alerte
-	assert.equal(statusOf({ ...healthy(), expenses: [800_000, 801_000, 801_000] }, "costsOutpaceSales").status, "clear");
+test("règle 2 : faible sur un passage, modérée sur les deux, critique si dépenses en hausse et ventes en baisse", () => {
+	assert.equal(sev({ ...healthy(), expenses: [800_000, 801_000, 801_000] }, "costsOutpaceSales"), "low");
+	assert.equal(sev({ ...healthy(), expenses: [800_000, 801_000, 802_000] }, "costsOutpaceSales"), "moderate");
+	assert.equal(sev({ ...healthy(), sales: [1_000_000, 1_000_000, 990_000], expenses: [800_000, 800_000, 801_000] }, "costsOutpaceSales"), "critical");
+	assert.equal(statusOf(healthy(), "costsOutpaceSales").status, "clear");
 });
 
 test("règle 2 : signe compris — dépenses qui baissent moins vite que les ventes", () => {
 	// ventes -20 %, dépenses -5 % sur chaque passage
 	const r = statusOf({ ...healthy(), sales: [1_000_000, 800_000, 640_000], expenses: [800_000, 760_000, 722_000] }, "costsOutpaceSales");
-	assert.equal(r.status, "triggered");
+	assert.equal(r.severity, "moderate");
 	assert.ok(Math.abs(r.facts.transitions[1].sales - -0.2) < 1e-9);
 	assert.ok(Math.abs(r.facts.transitions[1].expenses - -0.05) < 1e-9);
 	// mêmes variations : pas d'alerte
@@ -79,25 +73,34 @@ test("règle 2 : un mois à 0 rend la règle non vérifiée", () => {
 	assert.equal(statusOf({ ...healthy(), expenses: [800_000, 0, 800_000] }, "costsOutpaceSales").status, "unverified");
 });
 
-test("règle 3 : créances au-dessus de 30 % des ventes de M-1 (strict)", () => {
-	assert.equal(statusOf({ ...healthy(), overdueReceivables: 300_001 }, "overdueReceivables").status, "triggered");
+test("règle 3 : créances échues > 30 % des ventes de M-1 modérée, > 50 % critique", () => {
 	assert.equal(statusOf({ ...healthy(), overdueReceivables: 300_000 }, "overdueReceivables").status, "clear");
+	assert.equal(sev({ ...healthy(), overdueReceivables: 300_001 }, "overdueReceivables"), "moderate");
+	assert.equal(sev({ ...healthy(), overdueReceivables: 500_000 }, "overdueReceivables"), "moderate");
+	assert.equal(sev({ ...healthy(), overdueReceivables: 500_001 }, "overdueReceivables"), "critical");
 });
 
-test("règle 4 : trésorerie sous 1 mois de charges fixes (strict)", () => {
-	assert.equal(statusOf({ ...healthy(), cash: 999_999 }, "lowCash").status, "triggered");
+test("règle 4 : trésorerie < 1 mois de charges fixes modérée, < 0,5 mois critique", () => {
 	assert.equal(statusOf({ ...healthy(), cash: 1_000_000 }, "lowCash").status, "clear");
+	assert.equal(sev({ ...healthy(), cash: 999_999 }, "lowCash"), "moderate");
+	assert.equal(sev({ ...healthy(), cash: 500_000 }, "lowCash"), "moderate");
+	assert.equal(sev({ ...healthy(), cash: 499_999 }, "lowCash"), "critical");
 	assert.equal(statusOf({ ...healthy(), fixedCosts: 0 }, "lowCash").status, "unverified");
 });
 
-test("règle 5 : premier client au-dessus de 40 % (strict)", () => {
-	assert.equal(statusOf({ ...healthy(), topClientShare: 41 }, "clientDependency").status, "triggered");
+test("règle 5 : premier client > 40 % modérée, > 60 % critique", () => {
 	assert.equal(statusOf({ ...healthy(), topClientShare: 40 }, "clientDependency").status, "clear");
+	assert.equal(sev({ ...healthy(), topClientShare: 41 }, "clientDependency"), "moderate");
+	assert.equal(sev({ ...healthy(), topClientShare: 60 }, "clientDependency"), "moderate");
+	assert.equal(sev({ ...healthy(), topClientShare: 61 }, "clientDependency"), "critical");
 });
 
-test("règle 6 : 3 ruptures ou plus (inclus)", () => {
-	assert.equal(statusOf({ ...healthy(), stockouts: 3 }, "stockouts").status, "triggered");
+test("règle 6 : 3–4 ruptures modérée, 5 ou plus ou produit critique indisponible : critique", () => {
 	assert.equal(statusOf({ ...healthy(), stockouts: 2 }, "stockouts").status, "clear");
+	assert.equal(sev({ ...healthy(), stockouts: 3 }, "stockouts"), "moderate");
+	assert.equal(sev({ ...healthy(), stockouts: 4 }, "stockouts"), "moderate");
+	assert.equal(sev({ ...healthy(), stockouts: 5 }, "stockouts"), "critical");
+	assert.equal(sev({ ...healthy(), stockouts: 1, criticalStockout: true }, "stockouts"), "critical");
 });
 
 test("« Je ne sais pas » rend les règles dépendantes non vérifiées", () => {
@@ -108,10 +111,19 @@ test("« Je ne sais pas » rend les règles dépendantes non vérifiées", () =>
 });
 
 test("tri par gravité et détection d'une alerte critique", () => {
-	const results = evaluateRules({ ...healthy(), stockouts: 5, topClientShare: 60, cash: 100_000 }, config);
-	assert.deepEqual(triggeredAlerts(results).map((r) => r.severity), ["critical", "moderate", "low"]);
+	const results = evaluateRules({ ...healthy(), stockouts: 3, topClientShare: 70, expenses: [800_000, 801_000, 801_000] }, config);
+	assert.deepEqual(triggeredAlerts(results).map((r) => `${r.ruleId}:${r.severity}`), [
+		"clientDependency:critical",
+		"stockouts:moderate",
+		"costsOutpaceSales:low",
+	]);
 	assert.equal(hasCritical(results), true);
-	assert.equal(hasCritical(evaluateRules({ ...healthy(), stockouts: 5 }, config)), false);
+	assert.equal(hasCritical(evaluateRules({ ...healthy(), stockouts: 3 }, config)), false);
+});
+
+test("textes de la fiche : aucun texte provisoire", () => {
+	const all = JSON.stringify({ texts: config.texts, messages: config.messages });
+	assert.ok(!all.includes("VALIDER") && !all.includes("VALIDATE"));
 });
 
 test("noms des 3 derniers mois complets", () => {

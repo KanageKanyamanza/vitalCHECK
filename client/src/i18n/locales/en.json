@@ -1887,60 +1887,50 @@
 			"count": "{{count}} of 3 selected",
 			"max": "You have already picked 3 topics. Untick one to choose another.",
 			"freeNote": "With the free plan, your 3 topics are free. The others are for Premium.",
-			"continue": "Continue"
+			"continue": "Continue",
+			"riskBadge": "Risk {{index}}%"
 		},
 		"input": {
 			"title": "Your figures",
-			"intro": "Rough figures are fine. If you don't know, tick \"I don't know\".",
+			"intro": "Rough figures are enough. If a key figure is missing, we show your risk level rather than a made-up amount.",
 			"dontKnow": "I don't know",
 			"required": "Enter a figure or tick \"I don't know\".",
 			"tooHigh": "Enter a value between 0 and {{max}}.",
-			"revenueTitle": "Your monthly revenue",
-			"revenueHint": "A rough figure is enough. It is used to estimate the amounts you don't know.",
-			"revenueLabel": "Approximate monthly revenue",
 			"units": {
 				"money": "FCFA",
 				"months": "months",
 				"days": "days",
 				"hours": "hours",
 				"count": "orders",
-				"percent": "%"
+				"percent": "%",
+				"percentMonth": "% per month"
 			},
 			"submit": "See the result",
-			"back": "Back"
+			"back": "Back",
+			"optional": "Optional. Without this figure, we show the amount at risk instead of the loss."
 		},
 		"results": {
 			"title": "What this is costing you",
 			"totalLabel": "Estimated annual losses",
 			"perYear": "per year",
-			"totalNote": "This total does not include unpaid invoices or dependence on one customer: they are shown separately.",
+			"totalNote": "This total only adds monthly losses scaled to a year. Unpaid invoices, observed stock-outs and delays, and amounts at risk are shown separately.",
 			"noAnnual": "No annual loss could be estimated with your figures.",
 			"figures": "Your figures",
 			"assumptions": "Assumptions",
 			"period": {
-				"annual": "Calculated over 12 months",
-				"stock": "Current situation: this is not an annual loss",
-				"risk": "12 months of sales to this customer: this is not a loss"
+				"annual": "Monthly figure × 12",
+				"observed": "Over the period you observed, not projected to a year",
+				"current": "Current situation: this is not an annual loss",
+				"exposure": "12 months of sales to this customer: amount at risk, not a loss"
 			},
 			"separate": "Shown separately, not counted in the total",
-			"sources": {
-				"default": "sector average",
-				"revenue": "estimated from your revenue"
-			},
-			"rates": {
-				"nonRecovery": "Share of unpaid invoices never recovered",
-				"financingMonthly": "Cost of money left waiting, per month",
-				"grossMargin": "Average gross margin in your sector",
-				"cancellation": "Orders cancelled after a delay"
-			},
 			"confidence": {
 				"label": "Confidence",
-				"high": "high",
-				"medium": "medium",
-				"low": "low"
+				"high": "high (your figures)",
+				"medium": "medium (one figure missing)",
+				"indicative": "indicative (based on your answers)"
 			},
 			"action": "Recommended action",
-			"missing": "We are missing a figure to estimate this.",
 			"simulator": {
 				"title": "What if you took action?",
 				"label": "If I reduce this loss by",
@@ -1948,7 +1938,7 @@
 				"avoided": "Cost avoided: {{amount}}",
 				"total": "Total estimated annual gain: {{amount}}"
 			},
-			"disclaimer": "An estimate, not a promise. Amounts depend on your figures and the assumptions shown.",
+			"disclaimer": "Estimate, not a certain accounting loss. Amounts come only from your figures: no rate is made up.",
 			"locked": {
 				"title": "Premium topics",
 				"text": "Upgrade to Premium to estimate these topics too and simulate your gains.",
@@ -1957,13 +1947,24 @@
 			"pdf": "Download my PDF",
 			"pdfGenerating": "Preparing the PDF…",
 			"pdfError": "The PDF could not be created. Please try again.",
-			"edit": "Change my figures"
+			"edit": "Change my figures",
+			"exposureNote": "Amount at risk, not a certain loss: an optional figure is missing to estimate the loss.",
+			"notProvided": "not provided",
+			"risk": {
+				"title": "Risk index",
+				"triggers": "{{triggers}} answer(s) out of {{answered}} point to a risk (\"Partly\" or \"No\").",
+				"noAnswers": "No diagnostic answer on this topic.",
+				"noAmount": "Without your figures, we do not show an amount. This risk level comes from your diagnostic answers."
+			},
+			"ansd": "{{source}} benchmark: in {{sector}}, businesses collect from customers in {{days}} days on average. This is a benchmark, not a standard.",
+			"disclosure": "Benchmark: a customer above 10% of revenue is considered significant (IFRS 8)."
 		},
 		"pdf": {
 			"title": "Hidden losses calculator",
 			"footer": "vitalCHECK diagnostic method - Ubuntu Business Builders",
 			"lockedLine": "Premium result"
-		}
+		},
+		"pendingBanner": "Rules from the consultant sheet (C. Bonzi, 13/11/2026), awaiting final approval."
 	},
 	"tools": {
 		"dontKnow": "I don't know",
@@ -2016,7 +2017,7 @@
 			"cash": "Available cash (till, bank, mobile money)",
 			"fixedCosts": "Monthly fixed costs (rent, salaries, subscriptions…)",
 			"stockouts": "Stock-outs in {{month}}",
-			"topClientShare": "Share of your top customer in your sales over the last 3 months (%)",
+			"topClientShare": "Share of your largest customer in your sales over the last 12 months (%)",
 			"units": {
 				"money": "FCFA",
 				"count": "times",
@@ -2025,7 +2026,9 @@
 			"required": "Enter a figure or tick \"I don't know\".",
 			"tooHigh": "Enter a value between 0 and {{max}}.",
 			"back": "Back",
-			"submit": "See my warning signs"
+			"submit": "See my warning signs",
+			"stockoutsHint": "Significant stock-outs only. With no physical stock (services), tick \"I don't know\".",
+			"criticalStockout": "An essential product was unavailable this month"
 		},
 		"results": {
 			"title": "Your check for this month",
@@ -2051,7 +2054,8 @@
 			"pdfError": "The PDF could not be created. Please try again.",
 			"edit": "Change my figures",
 			"disclaimer": "These signs are markers calculated from your figures, not a full diagnostic.",
-			"contactSubject": "Warning signs check: critical alert"
+			"contactSubject": "Warning signs check: critical alert",
+			"reference": "Benchmark"
 		},
 		"history": {
 			"keep": "Keep my results on this device",
@@ -2092,12 +2096,15 @@
 			},
 			"overdueReceivables": "Your overdue receivables ({{receivables}}) are {{share}} of your {{month1}} sales ({{lastSales}}).",
 			"lowCash": "Your cash ({{cash}}) covers {{months}} months of fixed costs ({{fixedCosts}} per month).",
-			"clientDependency": "Your top customer makes up {{share}} of your sales over the last 3 months.",
-			"stockouts": "You had {{count}} stock-outs in {{month1}}."
+			"clientDependency": "Your top customer makes up {{share}} of your sales over the last 12 months.",
+			"stockouts_one": "You had {{count}} stock-out in {{month1}}.",
+			"stockouts_other": "You had {{count}} stock-outs in {{month1}}.",
+			"stockoutsCritical": "An essential product was unavailable in {{month1}}."
 		},
 		"pdf": {
 			"title": "Warning signs check",
 			"footer": "vitalCHECK diagnostic method - Ubuntu Business Builders"
-		}
+		},
+		"pendingBanner": "Rules from the consultant sheet (C. Bonzi, 13/11/2026), awaiting final approval."
 	}
 }

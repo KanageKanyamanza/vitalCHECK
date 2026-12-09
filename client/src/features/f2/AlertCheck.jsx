@@ -25,6 +25,7 @@ const EMPTY_FIGURES = {
 	fixedCosts: null,
 	stockouts: null,
 	topClientShare: null,
+	criticalStockout: false,
 };
 
 /**
@@ -118,9 +119,9 @@ const AlertCheck = () => {
 		<div>
 			<p className="font-text text-ubb-small text-ubb-ink-muted">{t("f2.privacy")}</p>
 
-			{config?.status === "draft" && showDraftBanner && (
+			{config && config.status !== "validated" && showDraftBanner && (
 				<p className="mt-4 rounded-ubb-field border border-dashed border-ubb-accent-ink/40 bg-ubb-accent-50 px-3 py-2 font-text text-xs font-semibold text-ubb-accent-ink">
-					{t("f2.draftBanner")}
+					{t(config.status === "draft" ? "f2.draftBanner" : "f2.pendingBanner")}
 				</p>
 			)}
 

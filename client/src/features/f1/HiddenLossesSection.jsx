@@ -14,7 +14,7 @@ import { leaveTool, useStepHistory } from "../shared/useStepHistory";
 
 const STEPS = ["select", "input", "results"];
 
-const EMPTY_INPUTS = { values: {}, unknown: {}, revenue: { value: null, unknown: false } };
+const EMPTY_INPUTS = { values: {}, unknown: {} };
 
 /**
  * F1 « Calculateur de pertes cachées », dans l'onglet ouvert depuis le rapport. Démarre seul.
@@ -96,9 +96,9 @@ const HiddenLossesSection = ({ answers, questionnaireType, companyName }) => {
 		<div>
 			<p className="font-text text-ubb-small text-ubb-ink-muted">{t("f1.cta.privacy")}</p>
 
-			{config?.status === "draft" && showDraftBanner && (
+			{config && config.status !== "validated" && showDraftBanner && (
 				<p className="mt-4 rounded-ubb-field border border-dashed border-ubb-accent-ink/40 bg-ubb-accent-50 px-3 py-2 font-text text-xs font-semibold text-ubb-accent-ink">
-					{t("f1.draftBanner")}
+					{t(config.status === "draft" ? "f1.draftBanner" : "f1.pendingBanner")}
 				</p>
 			)}
 

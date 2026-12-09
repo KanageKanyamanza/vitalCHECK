@@ -63,7 +63,8 @@ export const exportF2Pdf = async ({ config, results, months, lang, t }) => {
 		factLines(result, months, lang, t).forEach((line) => write(line, { gap: 0.5, indent: 3 }));
 		write(`${t("f2.results.causes")} (${t("f2.results.causesNote")})`, { bold: true, gap: 0.5 });
 		write((texts.causes[lang] || texts.causes.fr).join(" / "), { size: 8.5, color: MUTED, gap: 0.5, indent: 3 });
-		write(`${t("f2.results.action")}${colon(lang)}${pick(texts.action, lang)}`, { size: 8.5, gap: 3 });
+		write(`${t("f2.results.action")}${colon(lang)}${pick(texts.action, lang)}`, { size: 8.5, gap: texts.reference ? 1 : 3 });
+		if (texts.reference) write(pick(texts.reference, lang), { size: 8, color: MUTED, gap: 3 });
 	}
 
 	const unverified = unverifiedRules(results);

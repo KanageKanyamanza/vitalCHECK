@@ -8,7 +8,7 @@ export const SITUATION_FIELDS = [
 	{ id: "overdueReceivables", type: "money" },
 	{ id: "cash", type: "money" },
 	{ id: "fixedCosts", type: "money" },
-	{ id: "stockouts", type: "count", max: 1000 },
+	{ id: "stockouts", type: "count", max: 1000, hint: true },
 	{ id: "topClientShare", type: "percent", max: 100 },
 ];
 
@@ -40,10 +40,11 @@ const SituationStep = ({ lastMonth, figures, unknown, onFigures, onUnknown, onBa
 			<p className="font-text text-ubb-body text-ubb-ink-muted">{t("f2.situation.intro")}</p>
 			<div className="mt-5 space-y-4">
 				{SITUATION_FIELDS.map((field) => (
+					<React.Fragment key={field.id}>
 					<NumberField
-						key={field.id}
 						id={`f2-field-${field.id}`}
 						label={t(`f2.situation.${field.id}`, { month: lastMonth })}
+						hint={field.hint ? t(`f2.situation.${field.id}Hint`) : undefined}
 						unit={t(`f2.situation.units.${field.type}`)}
 						value={figures[field.id]}
 						unknown={!!unknown[field.id]}
@@ -51,6 +52,18 @@ const SituationStep = ({ lastMonth, figures, unknown, onFigures, onUnknown, onBa
 						onUnknown={(u) => onUnknown({ ...unknown, [field.id]: u })}
 						error={errors[field.id]}
 					/>
+					{field.id === "stockouts" && !unknown.stockouts && (
+						<label className="-mt-2 inline-flex min-h-[44px] cursor-pointer items-center gap-3 font-text text-ubb-small text-ubb-ink">
+							<input
+								type="checkbox"
+								checked={!!figures.criticalStockout}
+								onChange={(e) => onFigures({ ...figures, criticalStockout: e.target.checked })}
+								className="ubb-focus h-5 w-5 shrink-0 accent-[rgb(var(--ubb-brand-900))]"
+							/>
+							{t("f2.situation.criticalStockout")}
+						</label>
+					)}
+					</React.Fragment>
 				))}
 			</div>
 			<div className="mt-6 flex flex-col-reverse gap-3 sm:flex-row">

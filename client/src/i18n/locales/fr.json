@@ -1945,60 +1945,50 @@
 			"count": "{{count}} sur 3 choisis",
 			"max": "Vous avez déjà choisi 3 sujets. Décochez-en un pour en choisir un autre.",
 			"freeNote": "Avec l'offre gratuite, vos 3 sujets sont offerts. Les autres sont réservés au Premium.",
-			"continue": "Continuer"
+			"continue": "Continuer",
+			"riskBadge": "Risque {{index}} %"
 		},
 		"input": {
 			"title": "Vos chiffres",
-			"intro": "Des chiffres approximatifs suffisent. Si vous ne savez pas, cochez « Je ne sais pas ».",
+			"intro": "Des chiffres approximatifs suffisent. S'il vous manque un chiffre indispensable, nous affichons votre niveau de risque plutôt qu'un montant inventé.",
 			"dontKnow": "Je ne sais pas",
 			"required": "Indiquez un chiffre ou cochez « Je ne sais pas ».",
 			"tooHigh": "Indiquez une valeur entre 0 et {{max}}.",
-			"revenueTitle": "Votre chiffre d'affaires mensuel",
-			"revenueHint": "Un ordre de grandeur suffit. Il sert à estimer les montants que vous ne connaissez pas.",
-			"revenueLabel": "Chiffre d'affaires mensuel approximatif",
 			"units": {
 				"money": "FCFA",
 				"months": "mois",
 				"days": "jours",
 				"hours": "heures",
 				"count": "commandes",
-				"percent": "%"
+				"percent": "%",
+				"percentMonth": "% par mois"
 			},
 			"submit": "Voir le résultat",
-			"back": "Retour"
+			"back": "Retour",
+			"optional": "Facultatif. Sans ce chiffre, nous affichons le montant exposé au lieu de la perte."
 		},
 		"results": {
 			"title": "Ce que cela vous coûte",
 			"totalLabel": "Pertes annuelles estimées",
 			"perYear": "par an",
-			"totalNote": "Ce total ne compte pas les impayés ni la dépendance à un client : ils sont présentés à part.",
+			"totalNote": "Ce total additionne seulement les pertes mensuelles ramenées à l'année. Les impayés, les ruptures et retards observés et les montants exposés sont présentés à part.",
 			"noAnnual": "Aucune perte annuelle n'a pu être estimée avec vos chiffres.",
 			"figures": "Vos chiffres",
 			"assumptions": "Hypothèses",
 			"period": {
-				"annual": "Calcul sur 12 mois",
-				"stock": "Situation actuelle : ce n'est pas une perte annuelle",
-				"risk": "12 mois de ventes à ce client : ce n'est pas une perte"
+				"annual": "Donnée mensuelle × 12",
+				"observed": "Sur la période que vous avez observée, sans projection à l'année",
+				"current": "Situation actuelle : ce n'est pas une perte annuelle",
+				"exposure": "12 mois de ventes à ce client : montant exposé, pas une perte"
 			},
 			"separate": "Présenté à part, non compté dans le total",
-			"sources": {
-				"default": "valeur moyenne du secteur",
-				"revenue": "estimé à partir de votre chiffre d'affaires"
-			},
-			"rates": {
-				"nonRecovery": "Part des impayés jamais récupérée",
-				"financingMonthly": "Coût de l'argent qui attend, par mois",
-				"grossMargin": "Marge brute moyenne du secteur",
-				"cancellation": "Commandes annulées après un retard"
-			},
 			"confidence": {
 				"label": "Confiance",
-				"high": "élevée",
-				"medium": "moyenne",
-				"low": "faible"
+				"high": "élevée (vos chiffres)",
+				"medium": "moyenne (un chiffre manque)",
+				"indicative": "indicative (d'après vos réponses)"
 			},
 			"action": "Action recommandée",
-			"missing": "Il nous manque un chiffre pour estimer.",
 			"simulator": {
 				"title": "Et si vous agissiez ?",
 				"label": "Si je réduis cette perte de",
@@ -2006,7 +1996,7 @@
 				"avoided": "Coût évité : {{amount}}",
 				"total": "Gain annuel total estimé : {{amount}}"
 			},
-			"disclaimer": "Estimation, pas une promesse. Les montants dépendent de vos chiffres et des hypothèses indiquées.",
+			"disclaimer": "Estimation, pas une perte comptable certaine. Les montants viennent uniquement de vos chiffres : aucun taux n'est inventé.",
 			"locked": {
 				"title": "Réservé au Premium",
 				"text": "Passez au Premium pour chiffrer aussi ces sujets et simuler vos gains.",
@@ -2015,13 +2005,24 @@
 			"pdf": "Télécharger mon PDF",
 			"pdfGenerating": "Préparation du PDF…",
 			"pdfError": "Le PDF n'a pas pu être créé. Réessayez.",
-			"edit": "Modifier mes chiffres"
+			"edit": "Modifier mes chiffres",
+			"exposureNote": "Montant exposé, pas une perte certaine : un chiffre facultatif manque pour estimer la perte.",
+			"notProvided": "non renseigné",
+			"risk": {
+				"title": "Indice de risque",
+				"triggers": "{{triggers}} réponse(s) sur {{answered}} signalent un risque (« Partiellement » ou « Non »).",
+				"noAnswers": "Pas de réponse du diagnostic sur ce sujet.",
+				"noAmount": "Sans vos chiffres, nous n'affichons pas de montant. Ce niveau de risque vient de vos réponses au diagnostic."
+			},
+			"ansd": "Repère {{source}} : dans le secteur {{sector}}, les entreprises encaissent leurs clients en {{days}} jours en moyenne. C'est un repère, pas une norme.",
+			"disclosure": "Repère : un client qui dépasse 10 % du chiffre d'affaires est considéré comme significatif (norme IFRS 8)."
 		},
 		"pdf": {
 			"title": "Calculateur de pertes cachées",
 			"footer": "Méthode de diagnostic vitalCHECK - Ubuntu Business Builders",
 			"lockedLine": "Résultat réservé au Premium"
-		}
+		},
+		"pendingBanner": "Règles de la fiche consultants (C. Bonzi, 13/11/2026), en attente de la validation finale."
 	},
 	"tools": {
 		"dontKnow": "Je ne sais pas",
@@ -2074,7 +2075,7 @@
 			"cash": "Trésorerie disponible (caisse, banque, mobile money)",
 			"fixedCosts": "Charges fixes mensuelles (loyer, salaires, abonnements…)",
 			"stockouts": "Ruptures de stock en {{month}}",
-			"topClientShare": "Part de votre premier client dans vos ventes des 3 derniers mois (%)",
+			"topClientShare": "Part de votre premier client dans vos ventes des 12 derniers mois (%)",
 			"units": {
 				"money": "FCFA",
 				"count": "fois",
@@ -2083,7 +2084,9 @@
 			"required": "Indiquez un chiffre ou cochez « Je ne sais pas ».",
 			"tooHigh": "Indiquez une valeur entre 0 et {{max}}.",
 			"back": "Retour",
-			"submit": "Voir mes signaux"
+			"submit": "Voir mes signaux",
+			"stockoutsHint": "Ruptures significatives seulement. Sans stock physique (services), cochez « Je ne sais pas ».",
+			"criticalStockout": "Un produit indispensable a manqué ce mois-ci"
 		},
 		"results": {
 			"title": "Votre bilan du mois",
@@ -2109,7 +2112,8 @@
 			"pdfError": "Le PDF n'a pas pu être créé. Réessayez.",
 			"edit": "Modifier mes chiffres",
 			"disclaimer": "Ces signaux sont des repères calculés avec vos chiffres, pas un diagnostic complet.",
-			"contactSubject": "Auto-contrôle : alerte critique"
+			"contactSubject": "Auto-contrôle : alerte critique",
+			"reference": "Repère"
 		},
 		"history": {
 			"keep": "Garder mes résultats sur cet appareil",
@@ -2150,12 +2154,15 @@
 			},
 			"overdueReceivables": "Vos créances en retard ({{receivables}}) représentent {{share}} de vos ventes {{ofMonth1}} ({{lastSales}}).",
 			"lowCash": "Votre trésorerie ({{cash}}) couvre {{months}} mois de charges fixes ({{fixedCosts}} par mois).",
-			"clientDependency": "Votre premier client représente {{share}} de vos ventes des 3 derniers mois.",
-			"stockouts": "Vous avez eu {{count}} ruptures de stock en {{month1}}."
+			"clientDependency": "Votre premier client représente {{share}} de vos ventes des 12 derniers mois.",
+			"stockouts_one": "Vous avez eu {{count}} rupture de stock en {{month1}}.",
+			"stockouts_other": "Vous avez eu {{count}} ruptures de stock en {{month1}}.",
+			"stockoutsCritical": "Un produit indispensable a manqué en {{month1}}."
 		},
 		"pdf": {
 			"title": "Auto-contrôle d'alerte",
 			"footer": "Méthode de diagnostic vitalCHECK - Ubuntu Business Builders"
-		}
+		},
+		"pendingBanner": "Règles de la fiche consultants (C. Bonzi, 13/11/2026), en attente de la validation finale."
 	}
 }

@@ -4,16 +4,16 @@ import { Download, Lock, Pencil } from "lucide-react";
 import toast from "react-hot-toast";
 import { Button } from "../../components/ui/ds";
 import { formatFcfa, simulatedGain, totalAnnualLoss, totalSimulatedGain } from "./lossCalculator";
-import { pick, figureLines, assumptionLines, colon, formatPercent } from "./display";
+import { pick, figureLines, amountLabel, ansdLine, disclosureLine, riskLines, colon, formatPercent } from "./display";
 import { trackEvent } from "../../utils/analytics";
 
-const CONFIDENCE_DOTS = { high: 3, medium: 2, low: 1 };
+const CONFIDENCE_DOTS = { high: 3, medium: 2, indicative: 1 };
 
 const Confidence = ({ level, lang }) => {
 	const { t } = useTranslation();
 	return (
-		<p className="flex items-center gap-2 font-text text-ubb-small text-ubb-ink">
-			<span className="font-semibold">{t("f1.results.confidence.label")}{colon(lang).trimEnd()}</span>
+		<p className="flex flex-wrap items-center gap-x-2 gap-y-1 font-text text-ubb-small text-ubb-ink">
+			<span className="whitespace-nowrap font-semibold">{t("f1.results.confidence.label")}{colon(lang).trimEnd()}</span>
 			<span className="flex gap-1" aria-hidden="true">
 				{[1, 2, 3].map((n) => (
 					<span
@@ -32,26 +32,64 @@ const LossCard = ({ result, config, lang, reduction, onReduction }) => {
 	const category = config.categories[result.categoryId];
 	const title = pick(category.title, lang);
 
-	if (result.status !== "ok") {
+	const notes = [ansdLine(result, config, lang, t), disclosureLine(result, category, t)].filter(Boolean);
+	const Notes = () =>
+		notes.length > 0 && (
+			<ul className="mt-3 space-y-1 font-text text-ubb-small text-ubb-ink-muted">
+				{notes.map((note) => (
+					<li key={note}>{note}</li>
+				))}
+			</ul>
+		);
+
+	if (result.status === "risk") {
+		const [indexLine, ...detail] = riskLines(result, lang, t);
 		return (
 			<article className="ubb-card p-5">
 				<h4 className="font-heading text-lg font-semibold text-ubb-ink">{title}</h4>
-				<p className="mt-2 font-text text-ubb-body text-ubb-ink-muted">{t("f1.results.missing")}</p>
+				{result.risk && (
+					<div className="mt-2">
+						<p className="font-heading text-2xl font-bold text-ubb-brand-900">{indexLine}</p>
+						<div className="mt-2 h-2 w-full rounded-full bg-ubb-brand-100" aria-hidden="true">
+							<div className="h-2 rounded-full bg-ubb-brand-900" style={{ width: `${result.risk.index}%` }} />
+						</div>
+					</div>
+				)}
+				<ul className="mt-3 space-y-1 font-text text-ubb-small text-ubb-ink-muted">
+					{(result.risk ? detail : [indexLine]).map((line) => (
+						<li key={line}>{line}</li>
+					))}
+					<li>{t("f1.results.risk.noAmount")}</li>
+				</ul>
+				<Notes />
+				<div className="mt-4">
+					<Confidence level={result.confidence} lang={lang} />
+				</div>
+				{category.action && (
+					<div className="mt-4 rounded-ubb-field bg-ubb-paper-soft p-3">
+						<h5 className="font-text text-sm font-semibold text-ubb-ink">{t("f1.results.action")}</h5>
+						<p className="mt-1 font-text text-ubb-small text-ubb-ink">{pick(category.action, lang)}</p>
+					</div>
+				)}
 			</article>
 		);
 	}
 
 	const gain = simulatedGain(result, reduction);
 	const sliderId = `f1-slider-${result.categoryId}`;
+	const counted = result.measure === "loss" && result.period === "annual";
 
 	return (
 		<article className="ubb-card p-5">
 			<h4 className="font-heading text-lg font-semibold text-ubb-ink">{title}</h4>
 			<p className="mt-2 font-heading text-2xl font-bold text-ubb-brand-900 sm:text-3xl">{formatFcfa(result.amount)}</p>
 			<p className="font-text text-ubb-small font-semibold text-ubb-ink-muted">
-				{pick(category.resultLabel, lang)}
-				{result.kind !== "annual" && <span className="block font-normal">{t("f1.results.separate")}</span>}
+				{amountLabel(result, category, lang)}
+				{!counted && <span className="block font-normal">{t("f1.results.separate")}</span>}
 			</p>
+			{result.measure === "exposure" && result.period !== "exposure" && (
+				<p className="mt-2 font-text text-ubb-small text-ubb-ink-muted">{t("f1.results.exposureNote")}</p>
+			)}
 
 			<div className="mt-4 grid gap-4 border-t border-ubb-brand-900/[0.08] pt-4">
 				<div>
@@ -65,10 +103,10 @@ const LossCard = ({ result, config, lang, reduction, onReduction }) => {
 				<div>
 					<h5 className="font-text text-sm font-semibold text-ubb-ink">{t("f1.results.assumptions")}</h5>
 					<ul className="mt-1 space-y-1 font-text text-ubb-small text-ubb-ink-muted">
-						{assumptionLines(result, lang, t).map((line) => (
-							<li key={line}>{line}</li>
-						))}
+						<li>{t(`f1.results.period.${result.period}`)}</li>
+						{result.risk && <li>{riskLines(result, lang, t)[0]}</li>}
 					</ul>
+					<Notes />
 				</div>
 			</div>
 
@@ -101,9 +139,9 @@ const LossCard = ({ result, config, lang, reduction, onReduction }) => {
 						className="ubb-focus mt-1 h-11 w-full cursor-pointer accent-[rgb(var(--ubb-brand-900))]"
 					/>
 					<p className="font-text text-ubb-body font-semibold text-ubb-ink" aria-live="polite">
-						{result.kind === "stock"
-							? t("f1.results.simulator.avoided", { amount: formatFcfa(gain) })
-							: t("f1.results.simulator.gain", { amount: formatFcfa(gain) })}
+						{counted
+							? t("f1.results.simulator.gain", { amount: formatFcfa(gain) })
+							: t("f1.results.simulator.avoided", { amount: formatFcfa(gain) })}
 					</p>
 				</div>
 			)}
@@ -141,7 +179,7 @@ const ResultsStep = ({ config, results, lockedIds, lang, companyName, onEdit }) 
 	const [reductions, setReductions] = useState({});
 	const [exporting, setExporting] = useState(false);
 
-	const okAnnual = results.filter((r) => r.status === "ok" && r.kind === "annual");
+	const okAnnual = results.filter((r) => r.status === "amount" && r.measure === "loss" && r.period === "annual");
 	const total = totalAnnualLoss(results);
 	const totalGain = totalSimulatedGain(results, reductions);
 

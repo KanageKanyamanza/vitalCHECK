@@ -7,8 +7,14 @@ import { pick } from "./display";
 const Badges = ({ id, config }) => {
 	const { t } = useTranslation();
 	const isFree = config.access === "free";
+	const risk = config.risk?.[id];
 	return (
 		<>
+			{risk && (
+				<span className="rounded-full bg-ubb-paper-soft px-2 py-0.5 font-text text-xs font-semibold text-ubb-ink">
+					{t("f1.select.riskBadge", { index: risk.index })}
+				</span>
+			)}
 			{isFree && config.unlocked.includes(id) && (
 				<span className="rounded-full bg-ubb-accent-100 px-2 py-0.5 font-text text-xs font-semibold text-ubb-accent-ink">
 					{t("f1.select.freeBadge")}

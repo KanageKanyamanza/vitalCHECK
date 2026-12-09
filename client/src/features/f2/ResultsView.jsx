@@ -45,6 +45,9 @@ const AlertCard = ({ result, config, months, lang }) => {
 			<div className="mt-4 rounded-ubb-field bg-ubb-paper-soft p-3">
 				<h4 className="font-text text-sm font-semibold text-ubb-ink">{t("f2.results.action")}</h4>
 				<p className="mt-1 font-text text-ubb-small text-ubb-ink">{pick(texts.action, lang)}</p>
+				{texts.reference && (
+					<p className="mt-2 font-text text-xs text-ubb-ink-muted">{pick(texts.reference, lang)}</p>
+				)}
 			</div>
 		</article>
 	);

@@ -81,7 +81,10 @@ export const factLines = (result, months, lang, t) => {
 		case "clientDependency":
 			return [t("f2.facts.clientDependency", { share: formatPercent(f.share, lang) })];
 		case "stockouts":
-			return [t("f2.facts.stockouts", { count: f.count, month1 })];
+			return [
+				t("f2.facts.stockouts", { count: f.count, month1 }),
+				...(f.criticalItem ? [t("f2.facts.stockoutsCritical", { month1 })] : []),
+			];
 		default:
 			return [];
 	}
