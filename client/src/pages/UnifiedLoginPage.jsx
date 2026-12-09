@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { useNavigate, Link } from "react-router-dom";
+import { useNavigate, useLocation, Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { Shield, Users } from "lucide-react";
 import axios from "axios";
@@ -12,7 +12,13 @@ import { API_BASE_URL as API_URL } from "../services/api";
 const UnifiedLoginPage = () => {
   const { t } = useTranslation()
   const navigate = useNavigate()
-  const { setToken, setUser } = useClientAuth()
+  const location = useLocation()
+  const { setToken, setUser, isAuthenticated, loading: authLoading } = useClientAuth()
+  // Retour à la page demandée avant la connexion (ex. paiement), seulement vers une page du site
+  const from = location.state?.from
+  const clientRedirect = typeof from?.pathname === "string" && from.pathname.startsWith("/") && !from.pathname.startsWith("//")
+    ? `${from.pathname}${from.search || ""}`
+    : "/client/dashboard"
   
   const [formData, setFormData] = useState({
     email: '',
@@ -27,19 +33,20 @@ const UnifiedLoginPage = () => {
   // Redirect if already authenticated
   useEffect(() => {
     if (hasRedirected || loading) return // Éviter les redirections multiples et pendant le chargement
-    
+
     const adminToken = localStorage.getItem('adminToken')
-    const clientToken = localStorage.getItem('clientToken')
-    
+
     // Redirection automatique seulement si pas en cours de connexion
     if (adminToken) {
       setHasRedirected(true)
       navigate('/admin/dashboard', { replace: true })
-    } else if (clientToken) {
+    } else if (!authLoading && isAuthenticated) {
+      // Client : seulement une fois la session confirmée par le contexte. Un jeton présent mais
+      // pas encore chargé (ou expiré) renvoyait vers le tableau de bord, qui renvoyait ici en boucle.
       setHasRedirected(true)
-      navigate('/client/dashboard', { replace: true })
+      navigate(clientRedirect, { replace: true })
     }
-  }, [navigate, loading, hasRedirected])
+  }, [navigate, loading, hasRedirected, clientRedirect, authLoading, isAuthenticated])
 
   const handleSubmit = async (e) => {
     e.preventDefault()
@@ -86,7 +93,7 @@ const UnifiedLoginPage = () => {
           
           // Petite pause pour que l'utilisateur voie le message de succès
           setTimeout(() => {
-            navigate('/client/dashboard', { replace: true })
+            navigate(clientRedirect, { replace: true })
           }, 500)
         }
       }
