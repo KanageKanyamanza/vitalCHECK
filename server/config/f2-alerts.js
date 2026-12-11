@@ -10,7 +10,7 @@
  */
 
 // "draft" : valeurs non validées. "pending-final" : fiche remplie, validation finale attendue. "validated".
-const status = "pending-final";
+const status = "validated";
 
 // Ordre d'affichage à gravité égale
 const ruleOrder = ["lowCash", "overdueReceivables", "salesDecline", "costsOutpaceSales", "clientDependency", "stockouts"];

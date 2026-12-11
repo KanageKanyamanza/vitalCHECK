@@ -15,7 +15,7 @@
 
 // "draft" : valeurs non validées. "pending-final" : fiche remplie, validation finale attendue.
 // "validated" : validation finale faite. Un bandeau est affiché hors production tant que ce n'est pas "validated".
-const status = "pending-final";
+const status = "validated";
 
 // Version gratuite : les 3 catégories à l'indice de risque le plus élevé. Le reste est réservé au Premium.
 const freeAccess = { rule: "preselected", count: 3 };

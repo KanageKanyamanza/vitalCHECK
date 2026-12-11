@@ -31,9 +31,9 @@ test("chaque règle a un titre, des causes et une action en FR et EN, sans texte
 	}
 });
 
-test("messages : aucune alerte, rappel agenda, consultant, en FR et EN ; fiche en attente de validation finale", () => {
+test("messages : aucune alerte, rappel agenda, consultant, en FR et EN ; fiche validée par M. Ambrose", () => {
 	for (const key of ["noAlert", "reminderTitle", "reminderDescription", "consultant"]) {
 		assert.ok(config.messages[key].fr && config.messages[key].en, key);
 	}
-	assert.equal(config.status, "pending-final");
+	assert.equal(config.status, "validated");
 });
