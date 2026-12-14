@@ -1,85 +1,68 @@
-// PDF d'une page de l'auto-contrôle, généré dans le navigateur. jsPDF est chargé à la demande.
+// PDF de l'auto-contrôle, généré dans le navigateur. jsPDF est chargé à la demande.
+// Mise en page commune avec F1 et les rapports vitalCHECK (../shared/pdfLayout).
 import { triggeredAlerts, unverifiedRules } from "./alertRules";
 import { factLines, pick } from "./facts";
-import { colon } from "../shared/format";
+import { COLORS, createPdf, formatPdfDate } from "../shared/pdfLayout";
 
-// Les polices standard de jsPDF n'ont pas l'espace fine insécable
-const clean = (text) => String(text).replace(/[  ]/g, " ");
+const SEVERITY_COLOR = { critical: COLORS.red, moderate: COLORS.orange, low: COLORS.emerald };
 
-// Jetons du design system (styles/tokens.css)
-const BRAND = [0, 117, 27];
-const MUTED = [74, 93, 80];
-const INK = [15, 36, 22];
-const CRITICAL = [185, 28, 28];
-const SEVERITY_COLOR = { critical: CRITICAL, moderate: [138, 98, 0], low: BRAND };
+const alertItems = ({ result, texts, months, lang, t }) => {
+	const items = [{ text: t("f2.results.facts"), size: 9.5, bold: true, gap: 1.2 }];
+	factLines(result, months, lang, t).forEach((line) => items.push({ text: line, size: 8.5, bullet: true, bulletColor: SEVERITY_COLOR[result.severity], gap: 0.7 }));
+	items.push({ space: 1.8 });
+	items.push({ text: t("f2.results.causes"), size: 9.5, bold: true, gap: 0.6 });
+	items.push({ text: t("f2.results.causesNote"), size: 8, italic: true, color: COLORS.muted, gap: 1 });
+	(texts.causes[lang] || texts.causes.fr).forEach((cause) => items.push({ text: cause, size: 8.5, color: COLORS.muted, bullet: true, bulletColor: COLORS.grey, gap: 0.6 }));
+	items.push({ space: 2 });
+	items.push({ inset: { label: t("f2.results.action"), text: pick(texts.action, lang) }, gap: texts.reference ? 1.5 : 0 });
+	if (texts.reference) items.push({ text: pick(texts.reference, lang), size: 7.5, italic: true, color: COLORS.muted, gap: 0 });
+	return items;
+};
 
 export const exportF2Pdf = async ({ config, results, months, lang, t }) => {
 	const { default: jsPDF } = await import("jspdf");
-	const doc = new jsPDF({ unit: "mm", format: "a4" });
-	const margin = 14;
-	const width = doc.internal.pageSize.getWidth() - margin * 2;
-	const pageHeight = doc.internal.pageSize.getHeight();
-	let y = 16;
-
-	// Mise en page serrée pour tenir sur une page ; les lignes au-delà de la page sont tronquées
-	const write = (text, { size = 9, bold = false, color = INK, gap = 1.2, indent = 0 } = {}) => {
-		doc.setFont("helvetica", bold ? "bold" : "normal");
-		doc.setFontSize(size);
-		doc.setTextColor(...color);
-		const lines = doc.splitTextToSize(clean(text), width - indent);
-		const lineHeight = size * 0.42;
-		const room = Math.max(0, Math.floor((pageHeight - 16 - y) / lineHeight));
-		const visible = lines.slice(0, room);
-		if (visible.length > 0) doc.text(visible, margin + indent, y);
-		y += visible.length * lineHeight + gap;
-	};
-
-	const dateLabel = new Date().toLocaleDateString(lang === "en" ? "en-US" : "fr-FR", { day: "numeric", month: "long", year: "numeric" });
-
-	write("vitalCHECK", { size: 10, bold: true, color: BRAND, gap: 0.8 });
-	write(t("f2.pdf.title"), { size: 16, bold: true, gap: 1 });
-	write(`${dateLabel} - ${months.join(", ")}`, { color: MUTED, gap: 4 });
-
+	const pdf = createPdf(jsPDF);
+	const date = formatPdfDate(lang);
 	const alerts = triggeredAlerts(results);
-	if (alerts.length === 0) {
-		write(t("f2.results.noAlertTitle"), { size: 12, bold: true, color: BRAND, gap: 1 });
-		write(pick(config.messages.noAlert, lang), { gap: 4 });
-	} else {
-		write(t("f2.results.count", { count: alerts.length }), { size: 12, bold: true, gap: 3 });
-	}
 
-	for (const result of alerts) {
-		const texts = config.texts[result.ruleId];
-		doc.setDrawColor(220, 226, 223);
-		doc.line(margin, y - 1.5, margin + width, y - 1.5);
-		y += 2;
-		write(`${t(`f2.results.severity.${result.severity}`).toUpperCase()} - ${pick(texts.title, lang)}`, {
-			size: 11,
-			bold: true,
-			color: SEVERITY_COLOR[result.severity],
-			gap: 1,
-		});
-		write(t("f2.results.facts"), { bold: true, gap: 0.5 });
-		factLines(result, months, lang, t).forEach((line) => write(line, { gap: 0.5, indent: 3 }));
-		write(`${t("f2.results.causes")} (${t("f2.results.causesNote")})`, { bold: true, gap: 0.5 });
-		write((texts.causes[lang] || texts.causes.fr).join(" / "), { size: 8.5, color: MUTED, gap: 0.5, indent: 3 });
-		write(`${t("f2.results.action")}${colon(lang)}${pick(texts.action, lang)}`, { size: 8.5, gap: texts.reference ? 1 : 3 });
-		if (texts.reference) write(pick(texts.reference, lang), { size: 8, color: MUTED, gap: 3 });
+	pdf.header(t("f2.pdf.title"), t("f2.pdf.subtitle"));
+	pdf.infoBox([
+		{ label: t("f2.pdf.date"), value: date },
+		{ label: t("f2.pdf.period"), value: `${months[0]} - ${months[months.length - 1]}` },
+		{ label: t("f2.pdf.signals"), value: String(alerts.length) },
+	]);
+
+	if (alerts.length === 0) {
+		pdf.highlight({ label: t("f2.pdf.signals"), value: t("f2.results.noAlertTitle"), note: pick(config.messages.noAlert, lang) });
+	} else {
+		pdf.stats(
+			["critical", "moderate", "low"].map((severity) => ({
+				label: t(`f2.results.severity.${severity}`),
+				value: alerts.filter((a) => a.severity === severity).length,
+				color: SEVERITY_COLOR[severity],
+			})),
+		);
+		pdf.section(t("f2.results.count", { count: alerts.length }));
+		for (const result of alerts) {
+			const texts = config.texts[result.ruleId];
+			pdf.card({
+				title: pick(texts.title, lang),
+				badge: { text: t(`f2.results.severity.${result.severity}`).toUpperCase(), color: SEVERITY_COLOR[result.severity] },
+				accent: SEVERITY_COLOR[result.severity],
+				items: alertItems({ result, texts, months, lang, t }),
+			});
+		}
 	}
 
 	const unverified = unverifiedRules(results);
 	if (unverified.length > 0) {
-		write(`${t("f2.results.unverifiedTitle")}${colon(lang)}${unverified.map((r) => pick(config.texts[r.ruleId].title, lang)).join(", ")}`, {
-			color: MUTED,
-			gap: 2,
+		pdf.card({
+			title: t("f2.results.unverifiedTitle"),
+			accent: COLORS.grey,
+			items: unverified.map((r) => ({ text: pick(config.texts[r.ruleId].title, lang), size: 8.5, color: COLORS.muted, bullet: true, bulletColor: COLORS.grey, gap: 0.7 })),
 		});
 	}
-	write(t("f2.results.disclaimer"), { size: 8.5, bold: true, gap: 1 });
 
-	doc.setFont("helvetica", "normal");
-	doc.setFontSize(8);
-	doc.setTextColor(...MUTED);
-	doc.text(clean(t("f2.pdf.footer")), margin, pageHeight - 8);
-
-	doc.save("vitalCHECK-auto-controle.pdf");
+	pdf.paragraph(t("f2.results.disclaimer"), { bold: true, color: COLORS.ink });
+	pdf.finish(`${t("f2.pdf.generated", { date })} · ${t("f2.pdf.footer")}`, "vitalCHECK-auto-controle.pdf");
 };

@@ -1,128 +1,115 @@
 // PDF du calculateur, généré dans le navigateur. Chargé à la demande (import dynamique) avec jsPDF,
 // pour ne pas alourdir le rapport sur réseau mobile. Aucun envoi au serveur.
+// Mise en page commune avec F2 et les rapports vitalCHECK (../shared/pdfLayout).
 import { formatFcfa, hasAnnualLoss, simulatedGain, totalAnnualLoss, totalSimulatedGain } from "./lossCalculator";
 import { pick, figureLines, amountLabel, ansdLine, disclosureLine, riskLines, colon, formatPercent } from "./display";
+import { COLORS, createPdf, formatPdfDate } from "../shared/pdfLayout";
 
-// Les polices standard de jsPDF n'ont pas l'espace fine insécable
-const clean = (text) => String(text).replace(/[  ]/g, " ");
+const CONFIDENCE_COLOR = { high: COLORS.green, medium: COLORS.orange, indicative: COLORS.grey };
 
-// Jetons du design system (styles/tokens.css)
-const BRAND = [0, 117, 27];
-const MUTED = [74, 93, 80];
-const INK = [15, 36, 22];
+// Liseré de la carte : perte chiffrée (rouge), montant exposé (jaune), indice de risque (orange)
+const accentOf = (result) => {
+	if (result.status === "risk") return COLORS.orange;
+	return result.measure === "loss" ? COLORS.red : COLORS.yellow;
+};
+
+const resultItems = ({ result, category, config, reductions, lang, t }) => {
+	const items = [];
+	if (result.status === "risk") {
+		const [first, ...rest] = riskLines(result, lang, t);
+		items.push(result.risk ? { text: first, size: 15, bold: true, color: COLORS.orange, gap: 1.5 } : { text: first, size: 9.5, gap: 1.5 });
+		rest.forEach((line) => items.push({ text: line, size: 8.5, color: COLORS.muted, gap: 0.8 }));
+		items.push({ text: t("f1.results.risk.noAmount"), size: 8.5, color: COLORS.muted, gap: 2 });
+	} else {
+		const counted = result.measure === "loss" && result.period === "annual";
+		items.push({ text: formatFcfa(result.amount), size: 16, bold: true, color: COLORS.green, gap: 1.5 });
+		items.push({ text: amountLabel(result, category, lang) + (counted ? "" : ` · ${t("f1.results.separate")}`), size: 8.5, color: COLORS.muted, gap: 0.8 });
+		if (result.measure === "exposure" && result.period !== "exposure") {
+			items.push({ text: t("f1.results.exposureNote"), size: 8.5, italic: true, color: COLORS.muted, gap: 0.8 });
+		}
+		items.push({ space: 2 });
+		items.push({ text: t("f1.results.figures"), size: 9.5, bold: true, gap: 1.2 });
+		figureLines(result, category, lang, t).forEach((line) => items.push({ text: line, size: 8.5, bullet: true, gap: 0.7 }));
+		items.push({ space: 1.8 });
+		items.push({ text: t("f1.results.assumptions"), size: 9.5, bold: true, gap: 1.2 });
+		items.push({ text: t(`f1.results.period.${result.period}`), size: 8.5, bullet: true, gap: 0.7 });
+		if (result.risk) items.push({ text: riskLines(result, lang, t)[0], size: 8.5, bullet: true, gap: 0.7 });
+		items.push({ space: 1.8 });
+	}
+
+	[ansdLine(result, config, lang, t), disclosureLine(result, category, t)]
+		.filter(Boolean)
+		.forEach((note) => items.push({ text: note, size: 8, italic: true, color: COLORS.muted, gap: 1.2 }));
+
+	const reduction = reductions[result.categoryId] || 0;
+	const gain = simulatedGain(result, reduction);
+	if (config.simulator && gain !== null && reduction > 0) {
+		const key = result.measure === "loss" && result.period === "annual" ? "gain" : "avoided";
+		items.push({
+			text: `${t("f1.results.simulator.label")} ${formatPercent(reduction, lang)}${colon(lang)}${t(`f1.results.simulator.${key}`, { amount: formatFcfa(gain) })}`,
+			size: 9,
+			bold: true,
+			color: COLORS.green,
+			gap: 1.5,
+		});
+	}
+
+	if (category.action) items.push({ space: 1 }, { inset: { label: t("f1.results.action"), text: pick(category.action, lang) }, gap: 0 });
+	return items;
+};
 
 export const exportF1Pdf = async ({ config, results, lockedIds, reductions, lang, t, companyName }) => {
 	const { default: jsPDF } = await import("jspdf");
-	const doc = new jsPDF({ unit: "mm", format: "a4" });
-	const margin = 16;
-	const width = doc.internal.pageSize.getWidth() - margin * 2;
-	const bottom = doc.internal.pageSize.getHeight() - 18;
-	let y = 20;
+	const pdf = createPdf(jsPDF);
+	const date = formatPdfDate(lang);
 
-	const ensureSpace = (needed) => {
-		if (y + needed > bottom) {
-			doc.addPage();
-			y = 20;
-		}
-	};
-
-	const write = (text, { size = 10, bold = false, color = INK, gap = 1.5 } = {}) => {
-		doc.setFont("helvetica", bold ? "bold" : "normal");
-		doc.setFontSize(size);
-		doc.setTextColor(...color);
-		const lines = doc.splitTextToSize(clean(text), width);
-		const lineHeight = size * 0.45;
-		ensureSpace(lines.length * lineHeight);
-		doc.text(lines, margin, y);
-		y += lines.length * lineHeight + gap;
-	};
-
-	const dateLabel = new Date().toLocaleDateString(lang === "en" ? "en-US" : "fr-FR", {
-		day: "numeric",
-		month: "long",
-		year: "numeric",
-	});
-
-	write("vitalCHECK", { size: 11, bold: true, color: BRAND, gap: 1 });
-	write(t("f1.pdf.title"), { size: 18, bold: true, gap: 2 });
-	write([companyName, dateLabel].filter(Boolean).join(" - "), { color: MUTED, gap: 6 });
+	pdf.header(t("f1.pdf.title"), t("f1.pdf.subtitle"));
+	pdf.infoBox([
+		{ label: t("f1.pdf.company"), value: companyName || "-" },
+		{ label: t("f1.pdf.date"), value: date },
+		{ label: t("f1.pdf.topics"), value: String(results.length) },
+	]);
 
 	if (config.showTotal && hasAnnualLoss(results)) {
-		write(t("f1.results.totalLabel"), { size: 11, bold: true, color: MUTED, gap: 1 });
-		write(`${formatFcfa(totalAnnualLoss(results))} ${t("f1.results.perYear")}`, { size: 16, bold: true, color: BRAND, gap: 1 });
-		write(t("f1.results.totalNote"), { size: 9, color: MUTED, gap: 2 });
 		const totalGain = totalSimulatedGain(results, reductions);
-		if (config.simulator && totalGain > 0) {
-			write(t("f1.results.simulator.total", { amount: formatFcfa(totalGain) }), { bold: true, gap: 2 });
-		}
-		y += 3;
+		pdf.highlight({
+			label: t("f1.results.totalLabel"),
+			value: `${formatFcfa(totalAnnualLoss(results))} ${t("f1.results.perYear")}`,
+			note: t("f1.results.totalNote"),
+			extra: config.simulator && totalGain > 0 ? t("f1.results.simulator.total", { amount: formatFcfa(totalGain) }) : null,
+		});
 	}
 
+	pdf.section(t("f1.pdf.resultsTitle"));
 	for (const result of results) {
 		const category = config.categories[result.categoryId];
-		ensureSpace(30);
-		doc.setDrawColor(220, 226, 223);
-		doc.line(margin, y - 2, margin + width, y - 2);
-		y += 3;
-		write(pick(category.title, lang), { size: 13, bold: true, gap: 1 });
+		pdf.card({
+			title: pick(category.title, lang),
+			badge: {
+				text: `${t("f1.results.confidence.label")}${colon(lang)}${t(`f1.results.confidence.${result.confidence}`)}`,
+				color: CONFIDENCE_COLOR[result.confidence] || COLORS.grey,
+			},
+			accent: accentOf(result),
+			items: resultItems({ result, category, config, reductions, lang, t }),
+		});
+	}
 
-		const notes = [ansdLine(result, config, lang, t), disclosureLine(result, category, t)].filter(Boolean);
-
-		if (result.status === "risk") {
-			riskLines(result, lang, t).forEach((line, i) => write(line, i === 0 && result.risk ? { size: 13, bold: true, color: BRAND, gap: 1 } : { size: 9, gap: 1 }));
-			write(t("f1.results.risk.noAmount"), { size: 9, color: MUTED, gap: 2 });
-		} else {
-			const counted = result.measure === "loss" && result.period === "annual";
-			write(formatFcfa(result.amount), { size: 14, bold: true, color: BRAND, gap: 1 });
-			write(amountLabel(result, category, lang) + (counted ? "" : ` - ${t("f1.results.separate")}`), { size: 9, color: MUTED, gap: 1 });
-			if (result.measure === "exposure" && result.period !== "exposure") write(t("f1.results.exposureNote"), { size: 9, color: MUTED, gap: 1 });
-			y += 2;
-			write(t("f1.results.figures"), { bold: true, gap: 1 });
-			figureLines(result, category, lang, t).forEach((line) => write(`- ${line}`, { size: 9, gap: 0.5 }));
-			y += 1.5;
-			write(t("f1.results.assumptions"), { bold: true, gap: 1 });
-			write(`- ${t(`f1.results.period.${result.period}`)}`, { size: 9, gap: 0.5 });
-			if (result.risk) write(`- ${riskLines(result, lang, t)[0]}`, { size: 9, gap: 0.5 });
-			y += 1.5;
-		}
-		notes.forEach((note) => write(note, { size: 9, color: MUTED, gap: 1 }));
-		write(`${t("f1.results.confidence.label")}${colon(lang)}${t(`f1.results.confidence.${result.confidence}`)}`, { size: 9, gap: 2 });
-
-		if (category.action) {
-			write(t("f1.results.action"), { bold: true, gap: 1 });
-			write(pick(category.action, lang), { size: 9, gap: 2 });
-		}
-
-		const reduction = reductions[result.categoryId] || 0;
-		const gain = simulatedGain(result, reduction);
-		if (config.simulator && gain !== null && reduction > 0) {
-			const key = result.measure === "loss" && result.period === "annual" ? "gain" : "avoided";
-			write(`${t("f1.results.simulator.label")} ${formatPercent(reduction, lang)}${colon(lang)}${t(`f1.results.simulator.${key}`, { amount: formatFcfa(gain) })}`, {
+	if (lockedIds.length > 0) {
+		pdf.section(t("f1.pdf.lockedTitle"));
+		pdf.card({
+			accent: COLORS.grey,
+			items: lockedIds.map((id) => ({
+				text: `${pick(config.categories[id].title, lang)} · ${t("f1.pdf.lockedLine")}`,
 				size: 9,
-				bold: true,
-				gap: 2,
-			});
-		}
-		y += 3;
+				color: COLORS.muted,
+				bullet: true,
+				bulletColor: COLORS.grey,
+				gap: 1.2,
+			})),
+		});
 	}
 
-	for (const id of lockedIds) {
-		ensureSpace(14);
-		write(`${pick(config.categories[id].title, lang)} - ${t("f1.pdf.lockedLine")}`, { color: MUTED, gap: 3 });
-	}
-
-	y += 2;
-	write(t("f1.results.disclaimer"), { size: 9, bold: true, gap: 2 });
-
-	const pages = doc.getNumberOfPages();
-	for (let page = 1; page <= pages; page += 1) {
-		doc.setPage(page);
-		doc.setFont("helvetica", "normal");
-		doc.setFontSize(8);
-		doc.setTextColor(...MUTED);
-		doc.text(clean(`${t("f1.pdf.footer")} - ${page}/${pages}`), margin, doc.internal.pageSize.getHeight() - 10);
-	}
-
+	pdf.paragraph(t("f1.results.disclaimer"), { bold: true, color: COLORS.ink });
 	const slug = (companyName || "entreprise").replace(/[^\w-]+/g, "-").slice(0, 40);
-	doc.save(`vitalCHECK-pertes-cachees-${slug}.pdf`);
+	pdf.finish(`${t("f1.pdf.generated", { date })} · ${t("f1.pdf.footer")}`, `vitalCHECK-pertes-cachees-${slug}.pdf`);
 };

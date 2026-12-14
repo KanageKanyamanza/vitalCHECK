@@ -1962,7 +1962,14 @@
 		"pdf": {
 			"title": "Hidden losses calculator",
 			"footer": "vitalCHECK diagnostic method - Ubuntu Business Builders",
-			"lockedLine": "Premium result"
+			"lockedLine": "Premium result",
+			"subtitle": "What your weak spots cost you, calculated from your own figures",
+			"company": "Company",
+			"date": "Date",
+			"topics": "Topics analysed",
+			"resultsTitle": "Your results by topic",
+			"lockedTitle": "Premium topics",
+			"generated": "Generated on {{date}}"
 		},
 		"pendingBanner": "Rules from the consultant sheet (C. Bonzi, 13/11/2026), awaiting final approval."
 	},
@@ -2103,7 +2110,12 @@
 		},
 		"pdf": {
 			"title": "Warning signs check",
-			"footer": "vitalCHECK diagnostic method - Ubuntu Business Builders"
+			"footer": "vitalCHECK diagnostic method - Ubuntu Business Builders",
+			"subtitle": "Warning signs from your last 3 months",
+			"date": "Date",
+			"period": "Period checked",
+			"signals": "Signs detected",
+			"generated": "Generated on {{date}}"
 		},
 		"pendingBanner": "Rules from the consultant sheet (C. Bonzi, 13/11/2026), awaiting final approval."
 	}

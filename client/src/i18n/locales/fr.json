@@ -2020,7 +2020,14 @@
 		"pdf": {
 			"title": "Calculateur de pertes cachées",
 			"footer": "Méthode de diagnostic vitalCHECK - Ubuntu Business Builders",
-			"lockedLine": "Résultat réservé au Premium"
+			"lockedLine": "Résultat réservé au Premium",
+			"subtitle": "Ce que vos points faibles vous coûtent, calculé avec vos propres chiffres",
+			"company": "Entreprise",
+			"date": "Date",
+			"topics": "Sujets analysés",
+			"resultsTitle": "Vos résultats par sujet",
+			"lockedTitle": "Sujets réservés au Premium",
+			"generated": "Généré le {{date}}"
 		},
 		"pendingBanner": "Règles de la fiche consultants (C. Bonzi, 13/11/2026), en attente de la validation finale."
 	},
@@ -2161,7 +2168,12 @@
 		},
 		"pdf": {
 			"title": "Auto-contrôle d'alerte",
-			"footer": "Méthode de diagnostic vitalCHECK - Ubuntu Business Builders"
+			"footer": "Méthode de diagnostic vitalCHECK - Ubuntu Business Builders",
+			"subtitle": "Les signaux d'alerte de vos 3 derniers mois",
+			"date": "Date",
+			"period": "Période analysée",
+			"signals": "Signaux détectés",
+			"generated": "Généré le {{date}}"
 		},
 		"pendingBanner": "Règles de la fiche consultants (C. Bonzi, 13/11/2026), en attente de la validation finale."
 	}
