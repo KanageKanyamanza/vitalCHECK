@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { Download, Lock, Pencil } from "lucide-react";
 import toast from "react-hot-toast";
 import { Button } from "../../components/ui/ds";
-import { formatFcfa, simulatedGain, totalAnnualLoss, totalSimulatedGain } from "./lossCalculator";
+import { formatFcfa, hasAnnualLoss, simulatedGain, totalAnnualLoss, totalSimulatedGain } from "./lossCalculator";
 import { pick, figureLines, amountLabel, ansdLine, disclosureLine, riskLines, colon, formatPercent } from "./display";
 import { trackEvent } from "../../utils/analytics";
 
@@ -200,7 +200,7 @@ const ResultsStep = ({ config, results, lockedIds, lang, companyName, onEdit }) 
 
 	return (
 		<div>
-			{config.showTotal && (
+			{config.showTotal && hasAnnualLoss(results) && (
 				<div className="rounded-ubb-panel bg-ubb-brand-900 p-5 text-white sm:p-6">
 					<p className="font-text text-sm font-semibold text-ubb-brand-100">{t("f1.results.totalLabel")}</p>
 					{okAnnual.length > 0 ? (

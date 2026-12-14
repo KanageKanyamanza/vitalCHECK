@@ -5,6 +5,7 @@ import { createRequire } from "node:module";
 import {
 	computeCategory,
 	totalAnnualLoss,
+	hasAnnualLoss,
 	sortResults,
 	simulatedGain,
 	totalSimulatedGain,
@@ -112,6 +113,15 @@ test("le total n'additionne que les pertes annuelles", () => {
 		computeCategory("clientDependency", inputs({ monthlyRevenue: 1_000_000, topClientShare: 40 }), config),
 	];
 	assert.equal(totalAnnualLoss(results), 960_000);
+});
+
+test("sans perte annuelle chiffrée, pas de total affiché (pas de « 0 FCFA par an »)", () => {
+	const results = [
+		computeCategory("unpaid", inputs({ unpaidAmount: 2_400_000, monthsLate: 3, nonRecoveryRate: 15, financingRate: 1.5 }), config),
+		computeCategory("clientDependency", inputs({ monthlyRevenue: 1_000_000, topClientShare: 40 }), config),
+	];
+	assert.equal(hasAnnualLoss(results), false);
+	assert.equal(hasAnnualLoss([...results, computeCategory("waste", inputs({ wasteValue: 50_000 }), config)]), true);
 });
 
 test("tri : montants du plus élevé au plus faible, puis indices de risque", () => {

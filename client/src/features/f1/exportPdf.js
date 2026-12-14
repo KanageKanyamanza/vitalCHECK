@@ -1,6 +1,6 @@
 // PDF du calculateur, généré dans le navigateur. Chargé à la demande (import dynamique) avec jsPDF,
 // pour ne pas alourdir le rapport sur réseau mobile. Aucun envoi au serveur.
-import { formatFcfa, simulatedGain, totalAnnualLoss, totalSimulatedGain } from "./lossCalculator";
+import { formatFcfa, hasAnnualLoss, simulatedGain, totalAnnualLoss, totalSimulatedGain } from "./lossCalculator";
 import { pick, figureLines, amountLabel, ansdLine, disclosureLine, riskLines, colon, formatPercent } from "./display";
 
 // Les polices standard de jsPDF n'ont pas l'espace fine insécable
@@ -47,7 +47,7 @@ export const exportF1Pdf = async ({ config, results, lockedIds, reductions, lang
 	write(t("f1.pdf.title"), { size: 18, bold: true, gap: 2 });
 	write([companyName, dateLabel].filter(Boolean).join(" - "), { color: MUTED, gap: 6 });
 
-	if (config.showTotal) {
+	if (config.showTotal && hasAnnualLoss(results)) {
 		write(t("f1.results.totalLabel"), { size: 11, bold: true, color: MUTED, gap: 1 });
 		write(`${formatFcfa(totalAnnualLoss(results))} ${t("f1.results.perYear")}`, { size: 16, bold: true, color: BRAND, gap: 1 });
 		write(t("f1.results.totalNote"), { size: 9, color: MUTED, gap: 2 });

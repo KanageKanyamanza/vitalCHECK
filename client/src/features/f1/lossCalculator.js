@@ -81,6 +81,10 @@ export const computeCategory = (categoryId, inputs, config) => {
 };
 
 /** Total : seules les pertes annuelles (données mensuelles × 12). Impayés, jours observés et expositions restent à part. */
+/** Vrai si au moins une perte annuelle est chiffrée : sinon le total (0 FCFA) n'a pas de sens et n'est pas affiché. */
+export const hasAnnualLoss = (results) =>
+	results.some((r) => r.status === "amount" && r.measure === "loss" && r.period === "annual");
+
 export const totalAnnualLoss = (results) =>
 	results
 		.filter((r) => r.status === "amount" && r.measure === "loss" && r.period === "annual")
