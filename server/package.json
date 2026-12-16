@@ -4,6 +4,8 @@
   "description": "Backend server for vitalCHECK Enterprise Health Check",
   "main": "index.js",
   "scripts": {
+    "test:f1": "node --test tests/f1Losses.test.js",
+    "test:f2": "node --test tests/f2Alerts.test.js",
     "test:afribapay": "node --test tests/afribapay.test.js",
     "test:email-image": "node --test tests/emailImage.test.js",
     "test:user-email": "node --test tests/userEmail.test.js",

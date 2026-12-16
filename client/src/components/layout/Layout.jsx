@@ -18,6 +18,9 @@ const Layout = ({ children }) => {
 
   // Vérifier si on est sur la page d'accueil
   const isHomePage = location?.pathname === '/'
+  // Outils F1 (pertes cachées) et F2 (signaux d'alerte) : formulaire plein écran, sans pied de page
+  // ni bulle de l'assistant (elle recouvrirait les champs sur téléphone)
+  const isCalculatorPage = ['/diagnostic/pertes-cachees', '/diagnostic/signaux-alerte'].includes(location?.pathname)
 
   return (
     <div className="min-h-screen bg-gray-50 flex flex-col">
@@ -28,8 +31,8 @@ const Layout = ({ children }) => {
         {children}
       </main>
 
-      {!isShellPage && !isHomePage && <Footer />}
-      {!isShellPage && <ChatWidget />}
+      {!isShellPage && !isHomePage && !isCalculatorPage && <Footer />}
+      {!isShellPage && !isCalculatorPage && <ChatWidget />}
       {!isShellPage && <BackToTop showAfter={0} />}
     </div>
   )

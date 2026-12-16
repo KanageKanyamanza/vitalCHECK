@@ -400,6 +400,129 @@ export const DiagnosticScene = () => {
   )
 }
 
+/** Pertes cachées : un bocal de pièces fuit par une fissure, une loupe repère la fuite. */
+export const LossesScene = () => {
+  const reduce = useReducedMotion()
+  const floatLens = useFloat(8, 5)
+  const floatCard = useFloat(6, 4.5, 1)
+  const coins = [
+    [196, 290], [236, 290], [276, 290], [216, 268], [256, 268], [236, 246],
+  ]
+  return (
+    <Frame label="losses">
+      <motion.g {...useReveal(0)}>
+        {/* Bocal */}
+        <rect x="150" y="128" width="180" height="200" rx="34" fill={C.white} />
+        <rect x="170" y="108" width="140" height="30" rx="12" fill={C.mist2} />
+        {coins.map(([x, y], i) => (
+          <g key={i}>
+            <ellipse cx={x} cy={y} rx="18" ry="9" fill={C.yellow} />
+            <ellipse cx={x} cy={y - 3} rx="18" ry="9" fill={C.yellowSoft} />
+          </g>
+        ))}
+        {/* Fissure */}
+        <path d="M300 318 l8 -14 l-6 -8 l10 -12" fill="none" stroke={C.greenDark} strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
+      </motion.g>
+
+      {/* Pièces qui s'échappent */}
+      {[0, 1, 2].map((i) => (
+        <motion.ellipse
+          key={i}
+          cx={316 + i * 6}
+          cy="330"
+          rx="12"
+          ry="6"
+          fill={C.yellow}
+          initial={reduce ? { opacity: 1, y: 40 + i * 22 } : { opacity: 0, y: 0 }}
+          animate={reduce ? undefined : { opacity: [0, 1, 1, 0], y: [0, 30, 60, 80] }}
+          transition={reduce ? undefined : { duration: 2.4, delay: 1 + i * 0.8, repeat: Infinity, ease: 'easeIn' }}
+        />
+      ))}
+
+      {/* Loupe sur la fuite */}
+      <motion.g {...floatLens}>
+        <circle cx="372" cy="232" r="40" fill={C.white} opacity="0.35" />
+        <circle cx="372" cy="232" r="40" fill="none" stroke={C.white} strokeWidth="10" />
+        <line x1="400" y1="262" x2="430" y2="294" stroke={C.yellow} strokeWidth="14" strokeLinecap="round" />
+      </motion.g>
+
+      {/* Courbe en baisse */}
+      <motion.g {...floatCard}>
+        <rect x="52" y="74" width="120" height="78" rx="16" fill={C.white} />
+        <motion.path
+          d="M70 96 L98 108 L122 104 L152 132"
+          fill="none"
+          stroke={C.green}
+          strokeWidth="6"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          initial={reduce ? false : { pathLength: 0 }}
+          animate={{ pathLength: 1 }}
+          transition={{ duration: 1.2, delay: 0.5, ease: 'easeOut' }}
+        />
+        <circle cx="152" cy="132" r="7" fill={C.yellow} />
+      </motion.g>
+    </Frame>
+  )
+}
+
+/** Signaux d'alerte : un tableau de bord surveillé, une cloche qui sonne, un rendez-vous mensuel coché. */
+export const AlertsScene = () => {
+  const reduce = useReducedMotion()
+  const floatBell = useFloat(8, 4.5)
+  const floatCal = useFloat(6, 5.5, 1)
+  const pulse = (delay) =>
+    reduce
+      ? {}
+      : {
+          animate: { scale: [1, 1.6], opacity: [0.5, 0] },
+          transition: { duration: 2, delay, repeat: Infinity, ease: 'easeOut' },
+        }
+  const bars = [0.85, 0.7, 0.45]
+  return (
+    <Frame label="alerts">
+      <motion.g {...useReveal(0)}>
+        {/* Tableau de bord : 3 mois de ventes en baisse */}
+        <rect x="80" y="130" width="250" height="210" rx="26" fill={C.white} />
+        <rect x="80" y="130" width="250" height="40" rx="26" fill={C.mist} />
+        <rect x="80" y="150" width="250" height="20" fill={C.mist} />
+        {bars.map((h, i) => (
+          <motion.rect
+            key={i}
+            x={120 + i * 64}
+            y={310 - h * 110}
+            width="38"
+            height={h * 110}
+            rx="8"
+            fill={i === 2 ? C.yellow : C.green}
+            style={{ transformOrigin: `${139 + i * 64}px 310px` }}
+            initial={reduce ? false : { scaleY: 0 }}
+            animate={{ scaleY: 1 }}
+            transition={{ duration: 0.7, delay: 0.5 + i * 0.15, ease: 'easeOut' }}
+          />
+        ))}
+        <line x1="104" y1="310" x2="306" y2="310" stroke={C.mist2} strokeWidth="3" strokeLinecap="round" />
+      </motion.g>
+
+      {/* Cloche d'alerte */}
+      <motion.g {...floatBell}>
+        <motion.circle cx="360" cy="120" r="40" fill={C.yellow} style={{ transformOrigin: '360px 120px' }} {...pulse(0)} />
+        <circle cx="360" cy="120" r="40" fill={C.yellow} />
+        <path d="M344 132 v-14 a16 16 0 0 1 32 0 v14 l6 6 h-44 z" fill={C.greenDark} />
+        <circle cx="360" cy="144" r="5" fill={C.greenDark} />
+      </motion.g>
+
+      {/* Rendez-vous mensuel coché */}
+      <motion.g {...floatCal}>
+        <rect x="320" y="290" width="92" height="84" rx="16" fill={C.white} />
+        <rect x="320" y="290" width="92" height="24" rx="12" fill={C.green} />
+        <rect x="320" y="302" width="92" height="12" fill={C.green} />
+        <path d="M350 344 l10 10 l20 -22" fill="none" stroke={C.green} strokeWidth="7" strokeLinecap="round" strokeLinejoin="round" />
+      </motion.g>
+    </Frame>
+  )
+}
+
 export const SCENES = {
   login: LoginScene,
   register: RegisterScene,
@@ -407,4 +530,6 @@ export const SCENES = {
   team: TeamScene,
   contact: ContactScene,
   diagnostic: DiagnosticScene,
+  losses: LossesScene,
+  alerts: AlertsScene,
 }

@@ -1911,5 +1911,270 @@
 	"legal": {
 		"toc": "Sommaire",
 		"tocLabel": "Sommaire du document"
+	},
+	"f1": {
+		"page": {
+			"metaTitle": "Calculateur de pertes cachées - vitalCHECK",
+			"title": "Calculateur de pertes cachées",
+			"waiting": "Chargement de votre diagnostic…",
+			"missing": "Nous ne retrouvons pas votre diagnostic. Ouvrez le calculateur depuis votre rapport, en laissant l'onglet du rapport ouvert.",
+			"backToReport": "Retour à mon rapport",
+			"panelTitle": "Vos chiffres restent chez vous",
+			"panelText": "UBB ne reçoit pas vos chiffres. Chaque montant affiche ses hypothèses : c'est une estimation, pas une promesse."
+		},
+		"cta": {
+			"title": "Vos pertes cachées",
+			"newTab": "(s'ouvre dans un nouvel onglet)",
+			"text": "Estimez en FCFA ce que vos points faibles vous font perdre. Cela prend environ 2 minutes.",
+			"privacy": "Vos chiffres restent sur votre téléphone. UBB ne les reçoit pas.",
+			"button": "Combien cela me coûte-t-il ?"
+		},
+		"draftBanner": "Valeurs provisoires : taux et textes en attente de validation par les consultants UBB.",
+		"step": "Étape {{current}} sur 2",
+		"loadError": "Impossible de charger le calculateur. Vérifiez votre connexion.",
+		"retry": "Réessayer",
+		"select": {
+			"title": "Les sujets à chiffrer",
+			"intro": "Nous avons choisi 3 sujets d'après vos réponses. Vous pouvez en remplacer un.",
+			"introFree": "Nous avons choisi 3 sujets d'après vos réponses.",
+			"freeBadge": "Offert",
+			"lockedBadge": "Premium",
+			"change": "Changer un sujet",
+			"seePremium": "Voir les sujets Premium",
+			"close": "Fermer la liste des sujets",
+			"count": "{{count}} sur 3 choisis",
+			"max": "Vous avez déjà choisi 3 sujets. Décochez-en un pour en choisir un autre.",
+			"freeNote": "Avec l'offre gratuite, vos 3 sujets sont offerts. Les autres sont réservés au Premium.",
+			"continue": "Continuer",
+			"riskBadge": "Risque {{index}} %"
+		},
+		"input": {
+			"title": "Vos chiffres",
+			"intro": "Des chiffres approximatifs suffisent. S'il vous manque un chiffre indispensable, nous affichons votre niveau de risque plutôt qu'un montant inventé.",
+			"dontKnow": "Je ne sais pas",
+			"required": "Indiquez un chiffre ou cochez « Je ne sais pas ».",
+			"tooHigh": "Indiquez une valeur entre 0 et {{max}}.",
+			"units": {
+				"money": "FCFA",
+				"months": "mois",
+				"days": "jours",
+				"hours": "heures",
+				"count": "commandes",
+				"percent": "%",
+				"percentMonth": "% par mois"
+			},
+			"submit": "Voir le résultat",
+			"back": "Retour",
+			"optional": "Facultatif. Sans ce chiffre, nous affichons le montant exposé au lieu de la perte."
+		},
+		"results": {
+			"title": "Ce que cela vous coûte",
+			"totalLabel": "Pertes annuelles estimées",
+			"perYear": "par an",
+			"totalNote": "Ce total additionne seulement les pertes mensuelles ramenées à l'année. Les impayés, les ruptures et retards observés et les montants exposés sont présentés à part.",
+			"noAnnual": "Aucune perte annuelle n'a pu être estimée avec vos chiffres.",
+			"figures": "Vos chiffres",
+			"assumptions": "Hypothèses",
+			"period": {
+				"annual": "Donnée mensuelle × 12",
+				"observed": "Sur la période que vous avez observée, sans projection à l'année",
+				"current": "Situation actuelle : ce n'est pas une perte annuelle",
+				"exposure": "12 mois de ventes à ce client : montant exposé, pas une perte"
+			},
+			"separate": "Présenté à part, non compté dans le total",
+			"confidence": {
+				"label": "Confiance",
+				"high": "élevée (vos chiffres)",
+				"medium": "moyenne (un chiffre manque)",
+				"indicative": "indicative (d'après vos réponses)"
+			},
+			"action": "Action recommandée",
+			"simulator": {
+				"title": "Et si vous agissiez ?",
+				"label": "Si je réduis cette perte de",
+				"gain": "Gain annuel estimé : {{amount}}",
+				"avoided": "Coût évité : {{amount}}",
+				"total": "Gain annuel total estimé : {{amount}}"
+			},
+			"disclaimer": "Estimation, pas une perte comptable certaine. Les montants viennent uniquement de vos chiffres : aucun taux n'est inventé.",
+			"locked": {
+				"title": "Réservé au Premium",
+				"text": "Passez au Premium pour chiffrer aussi ces sujets et simuler vos gains.",
+				"cta": "Passer au Premium"
+			},
+			"pdf": "Télécharger mon PDF",
+			"pdfGenerating": "Préparation du PDF…",
+			"pdfError": "Le PDF n'a pas pu être créé. Réessayez.",
+			"edit": "Modifier mes chiffres",
+			"exposureNote": "Montant exposé, pas une perte certaine : un chiffre facultatif manque pour estimer la perte.",
+			"notProvided": "non renseigné",
+			"risk": {
+				"title": "Indice de risque",
+				"triggers": "{{triggers}} réponse(s) sur {{answered}} signalent un risque (« Partiellement » ou « Non »).",
+				"noAnswers": "Pas de réponse du diagnostic sur ce sujet.",
+				"noAmount": "Sans vos chiffres, nous n'affichons pas de montant. Ce niveau de risque vient de vos réponses au diagnostic."
+			},
+			"ansd": "Repère {{source}} : dans le secteur {{sector}}, les entreprises encaissent leurs clients en {{days}} jours en moyenne. C'est un repère, pas une norme.",
+			"disclosure": "Repère : un client qui dépasse 10 % du chiffre d'affaires est considéré comme significatif (norme IFRS 8)."
+		},
+		"pdf": {
+			"title": "Calculateur de pertes cachées",
+			"footer": "Méthode de diagnostic vitalCHECK - Ubuntu Business Builders",
+			"lockedLine": "Résultat réservé au Premium",
+			"subtitle": "Ce que vos points faibles vous coûtent, calculé avec vos propres chiffres",
+			"company": "Entreprise",
+			"date": "Date",
+			"topics": "Sujets analysés",
+			"resultsTitle": "Vos résultats par sujet",
+			"lockedTitle": "Sujets réservés au Premium",
+			"generated": "Généré le {{date}}"
+		},
+		"pendingBanner": "Règles de la fiche consultants (C. Bonzi, 13/11/2026), en attente de la validation finale."
+	},
+	"tools": {
+		"dontKnow": "Je ne sais pas",
+		"newTab": "(s'ouvre dans un nouvel onglet)",
+		"banner": {
+			"title": "Allez plus loin"
+		},
+		"back": "Retour",
+		"backToReport": "Retour au rapport"
+	},
+	"f2": {
+		"page": {
+			"metaTitle": "Auto-contrôle d'alerte - vitalCHECK",
+			"title": "Vos signaux d'alerte",
+			"subtitle": "2 minutes pour repérer un danger. À refaire chaque mois.",
+			"panelTitle": "Un contrôle à refaire chaque mois",
+			"panelText": "Ces chiffres restent sur ce téléphone. UBB ne les reçoit pas."
+		},
+		"cta": {
+			"title": "Vos signaux d'alerte",
+			"text": "En 2 minutes, vérifiez si vos chiffres récents cachent un danger.",
+			"button": "Vérifier mes signaux d'alerte"
+		},
+		"dashboard": {
+			"title": "Auto-contrôle d'alerte",
+			"text": "2 minutes chaque mois pour repérer un danger dans vos chiffres.",
+			"button": "Vérifier mes signaux d'alerte"
+		},
+		"privacy": "Ces chiffres restent sur ce téléphone. UBB ne les reçoit pas.",
+		"draftBanner": "Valeurs provisoires : seuils et textes en attente de validation par les consultants UBB.",
+		"step": "Étape {{current}} sur 2",
+		"loading": "Chargement…",
+		"loadError": "Impossible de charger l'auto-contrôle. Vérifiez votre connexion.",
+		"retry": "Réessayer",
+		"months": {
+			"title": "Vos 3 derniers mois",
+			"intro": "Indiquez vos ventes et vos dépenses de chaque mois. Des chiffres approximatifs suffisent.",
+			"sales": "Ventes (FCFA)",
+			"expenses": "Dépenses (FCFA)",
+			"salesUnknown": "Je ne connais pas mes ventes de ces 3 mois",
+			"expensesUnknown": "Je ne connais pas mes dépenses de ces 3 mois",
+			"cellLabel": "{{row}}, {{month}}",
+			"rowError": "Complétez les 3 mois ou cochez la case en dessous.",
+			"continue": "Continuer"
+		},
+		"situation": {
+			"title": "Votre situation aujourd'hui",
+			"intro": "Si vous ne connaissez pas un chiffre, cochez « Je ne sais pas » : le signal correspondant ne sera pas vérifié.",
+			"overdueReceivables": "Créances en retard (ce que vos clients auraient déjà dû vous payer)",
+			"cash": "Trésorerie disponible (caisse, banque, mobile money)",
+			"fixedCosts": "Charges fixes mensuelles (loyer, salaires, abonnements…)",
+			"stockouts": "Ruptures de stock en {{month}}",
+			"topClientShare": "Part de votre premier client dans vos ventes des 12 derniers mois (%)",
+			"units": {
+				"money": "FCFA",
+				"count": "fois",
+				"percent": "%"
+			},
+			"required": "Indiquez un chiffre ou cochez « Je ne sais pas ».",
+			"tooHigh": "Indiquez une valeur entre 0 et {{max}}.",
+			"back": "Retour",
+			"submit": "Voir mes signaux",
+			"stockoutsHint": "Ruptures significatives seulement. Sans stock physique (services), cochez « Je ne sais pas ».",
+			"criticalStockout": "Un produit indispensable a manqué ce mois-ci"
+		},
+		"results": {
+			"title": "Votre bilan du mois",
+			"count_one": "{{count}} signal d'alerte",
+			"count_other": "{{count}} signaux d'alerte",
+			"severity": {
+				"critical": "Critique",
+				"moderate": "Modérée",
+				"low": "Faible"
+			},
+			"facts": "Ce que montrent vos chiffres",
+			"causes": "Causes fréquentes",
+			"causesNote": "Des pistes à vérifier, pas des certitudes.",
+			"action": "Action recommandée",
+			"noAlertTitle": "Aucun signal d'alerte",
+			"unverifiedTitle": "Non vérifiés",
+			"unverifiedText": "Il manque un chiffre pour vérifier :",
+			"consultant": "Parler à un consultant UBB",
+			"reminder": "Ajouter un rappel à mon agenda",
+			"reminderDone": "Rappel téléchargé : ouvrez le fichier pour l'ajouter à votre agenda.",
+			"pdf": "Télécharger mon PDF",
+			"pdfGenerating": "Préparation du PDF…",
+			"pdfError": "Le PDF n'a pas pu être créé. Réessayez.",
+			"edit": "Modifier mes chiffres",
+			"disclaimer": "Ces signaux sont des repères calculés avec vos chiffres, pas un diagnostic complet.",
+			"contactSubject": "Auto-contrôle : alerte critique",
+			"reference": "Repère"
+		},
+		"history": {
+			"keep": "Garder mes résultats sur cet appareil",
+			"privacy": "Ces chiffres restent sur ce téléphone. UBB ne les reçoit pas.",
+			"saved": "Résultats gardés sur cet appareil.",
+			"clear": "Effacer mes résultats de cet appareil",
+			"cleared": "Résultats effacés de cet appareil.",
+			"compareTitle": "Depuis votre contrôle du {{date}}",
+			"newAlerts": "Nouvelles alertes",
+			"goneAlerts": "Alertes disparues",
+			"fields": {
+				"lastSales": "Ventes du dernier mois",
+				"lastExpenses": "Dépenses du dernier mois",
+				"overdueReceivables": "Créances en retard",
+				"cash": "Trésorerie",
+				"fixedCosts": "Charges fixes",
+				"stockouts": "Ruptures de stock",
+				"topClientShare": "Part du premier client"
+			},
+			"trend": {
+				"up": "en hausse",
+				"down": "en baisse",
+				"same": "stable"
+			}
+		},
+		"facts": {
+			"salesDecline": {
+				"continuous": "Vos ventes baissent depuis 3 mois : {{m3}} en {{month3}}, {{m2}} en {{month2}}, {{m1}} en {{month1}}.",
+				"drop": "En {{month1}}, vos ventes ({{m1}}) sont {{drop}} sous la moyenne {{ofMonth3}} et {{ofMonth2}} ({{average}})."
+			},
+			"costsOutpaceSales": {
+				"-1_-1": "{{fromPhrase}} à {{to}}, vos ventes ont baissé de {{sales}}, vos dépenses seulement de {{expenses}}.",
+				"-1_0": "{{fromPhrase}} à {{to}}, vos ventes ont baissé de {{sales}} alors que vos dépenses sont restées stables.",
+				"-1_1": "{{fromPhrase}} à {{to}}, vos ventes ont baissé de {{sales}} alors que vos dépenses ont augmenté de {{expenses}}.",
+				"0_1": "{{fromPhrase}} à {{to}}, vos ventes sont restées stables alors que vos dépenses ont augmenté de {{expenses}}.",
+				"1_1": "{{fromPhrase}} à {{to}}, vos ventes ont augmenté de {{sales}}, vos dépenses de {{expenses}}.",
+				"generic": "{{fromPhrase}} à {{to}} : ventes {{sales}}, dépenses {{expenses}}."
+			},
+			"overdueReceivables": "Vos créances en retard ({{receivables}}) représentent {{share}} de vos ventes {{ofMonth1}} ({{lastSales}}).",
+			"lowCash": "Votre trésorerie ({{cash}}) couvre {{months}} mois de charges fixes ({{fixedCosts}} par mois).",
+			"clientDependency": "Votre premier client représente {{share}} de vos ventes des 12 derniers mois.",
+			"stockouts_one": "Vous avez eu {{count}} rupture de stock en {{month1}}.",
+			"stockouts_other": "Vous avez eu {{count}} ruptures de stock en {{month1}}.",
+			"stockoutsCritical": "Un produit indispensable a manqué en {{month1}}."
+		},
+		"pdf": {
+			"title": "Auto-contrôle d'alerte",
+			"footer": "Méthode de diagnostic vitalCHECK - Ubuntu Business Builders",
+			"subtitle": "Les signaux d'alerte de vos 3 derniers mois",
+			"date": "Date",
+			"period": "Période analysée",
+			"signals": "Signaux détectés",
+			"generated": "Généré le {{date}}"
+		},
+		"pendingBanner": "Règles de la fiche consultants (C. Bonzi, 13/11/2026), en attente de la validation finale."
 	}
 }
